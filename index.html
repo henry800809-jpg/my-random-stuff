@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随笔集</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#fafaf8;--bg2:#f4f3ef;--bg3:#eeecea;
+  --surface:#ffffff;--border:#e8e6e1;--border2:#d0cdc7;
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a49e;
+  --accent:#3d6b4f;--accent2:#2e5540;--accent-light:#e8f0eb;
+  --red:#c04040;--r:12px;--r-sm:8px;
+  --sans:'Noto Sans SC',sans-serif;--serif:'Noto Serif SC',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+
+/* ── Login screen ── */
+#login-screen {
+  display:none;position:fixed;inset:0;
+  background:var(--bg);z-index:999;
+  align-items:center;justify-content:center;
+}
+#login-screen.on { display:flex; }
+.login-box {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:44px 40px;width:400px;max-width:92vw;
+  box-shadow:0 8px 40px rgba(0,0,0,0.08);
+}
+.login-logo {
+  font-family:var(--serif);font-size:26px;font-weight:700;
+  margin-bottom:6px;letter-spacing:-0.01em;
+}
+.login-sub { font-size:13px;color:var(--text3);margin-bottom:36px; }
+.login-label {
+  display:block;font-size:11.5px;font-weight:500;color:var(--text3);
+  text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;
+}
+.login-inp {
+  width:100%;padding:11px 15px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);font-size:14px;font-family:var(--sans);
+  outline:none;transition:border-color 0.15s;margin-bottom:16px;
+}
+.login-inp:focus { border-color:var(--accent); }
+.login-inp::placeholder { color:var(--text3); }
+.login-btn {
+  width:100%;padding:12px;background:var(--accent);color:#fff;
+  border:none;border-radius:var(--r-sm);font-size:14px;font-weight:500;
+  cursor:pointer;font-family:var(--sans);transition:background 0.15s;margin-bottom:12px;
+}
+.login-btn:hover { background:var(--accent2); }
+.login-btn:disabled { background:var(--text3);cursor:not-allowed; }
+.login-divider {
+  display:flex;align-items:center;gap:12px;
+  margin:4px 0 12px;color:var(--text3);font-size:12px;
+}
+.login-divider::before,.login-divider::after {
+  content:'';flex:1;height:1px;background:var(--border);
+}
+.google-btn {
+  width:100%;padding:11px;background:var(--surface);
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  font-size:14px;color:var(--text2);cursor:pointer;
+  font-family:var(--sans);transition:all 0.15s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.google-btn:hover { background:var(--bg2);border-color:var(--border2); }
+.google-icon { width:18px;height:18px;flex-shrink:0; }
+.login-err {
+  font-size:12.5px;color:var(--red);margin-top:-8px;
+  margin-bottom:12px;min-height:18px;
+}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:100}
+.brand{padding:28px 28px 20px;border-bottom:1px solid var(--border)}
+.brand-name{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-0.01em}
+.brand-sub{margin-top:5px;font-size:12px;color:var(--text3);letter-spacing:0.04em}
+.sidebar-body{flex:1;padding:20px 16px;overflow-y:auto}
+.nav-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;padding:0 10px;margin-bottom:6px;margin-top:20px}
+.nav-label:first-child{margin-top:0}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:none;background:none;cursor:pointer;border-radius:var(--r-sm);font-size:14px;color:var(--text2);font-family:var(--sans);transition:all 0.15s;text-align:left}
+.nav-btn:hover{background:var(--bg2);color:var(--text)}
+.nav-btn.active{background:var(--accent-light);color:var(--accent);font-weight:500}
+.nav-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-life{background:#3d6b4f}.dot-travel{background:#4a5e8a}.dot-food{background:#8a5a3d}.dot-reading{background:#6b4a7a}.dot-mood{background:#7a6b3d}
+.nav-count{margin-left:auto;font-size:12px;color:var(--text3);background:var(--bg2);padding:1px 7px;border-radius:20px}
+.nav-btn.active .nav-count{background:rgba(61,107,79,0.15);color:var(--accent)}
+.sidebar-foot{padding:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.write-btn{width:100%;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:background 0.15s;letter-spacing:0.02em}
+.write-btn:hover{background:var(--accent2)}
+.user-row{display:flex;align-items:center;gap:8px;padding:6px 4px}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-light);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--accent);flex-shrink:0;overflow:hidden}
+.user-avatar img{width:100%;height:100%;object-fit:cover}
+.user-email{font-size:12px;color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:6px;font-family:var(--sans);transition:all 0.15s;white-space:nowrap}
+.logout-btn:hover{background:var(--bg2);color:var(--text)}
+/* hide write controls when not logged in */
+.auth-only{display:none}
+
+/* Main */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;background:rgba(250,250,248,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:16px 36px;display:flex;align-items:center;gap:16px;z-index:50}
+.topbar-title{font-family:var(--serif);font-size:16px;font-weight:600;flex:1}
+.search-wrap{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:100px;padding:8px 16px;transition:border-color 0.15s}
+.search-wrap:focus-within{border-color:var(--accent)}
+.search-wrap input{background:none;border:none;outline:none;font-size:13px;color:var(--text);font-family:var(--sans);width:180px}
+.search-wrap input::placeholder{color:var(--text3)}
+.sort-row{display:flex;align-items:center;gap:8px;padding:12px 36px;border-bottom:1px solid var(--border);background:var(--surface)}
+.sort-chip{padding:5px 14px;border-radius:100px;border:1px solid var(--border);background:none;font-size:12.5px;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all 0.15s}
+.sort-chip:hover{border-color:var(--border2);color:var(--text)}
+.sort-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.sort-spacer{flex:1}
+.result-ct{font-size:12px;color:var(--text3)}
+.posts-wrap{padding:28px 36px}
+
+/* Loading */
+.loading{display:flex;align-items:center;justify-content:center;padding:80px 20px;gap:12px;color:var(--text3);font-size:14px}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Hero */
+.hero-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 32px;margin-bottom:28px;cursor:pointer;transition:box-shadow 0.2s;display:flex;gap:32px;align-items:flex-start}
+.hero-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.07)}
+.hero-body{flex:1}
+.hero-tag-row{display:flex;gap:8px;margin-bottom:12px}
+.tag-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:3px 10px;border-radius:100px;letter-spacing:0.02em}
+.tag-life{background:rgba(61,107,79,0.1);color:#3d6b4f}
+.tag-travel{background:rgba(74,94,138,0.1);color:#4a5e8a}
+.tag-food{background:rgba(138,90,61,0.1);color:#8a5a3d}
+.tag-reading{background:rgba(107,74,122,0.1);color:#6b4a7a}
+.tag-mood{background:rgba(122,107,61,0.1);color:#7a6b3d}
+.feat-badge{font-size:11px;padding:3px 10px;border-radius:100px;background:#fff8e6;color:#a07c20;border:1px solid #e8d48a}
+.hero-title{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.4;color:var(--text);margin-bottom:10px}
+.hero-excerpt{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero-meta{display:flex;align-items:center;gap:16px}
+.meta-date{font-size:13px;color:var(--text3)}
+.meta-stats{display:flex;gap:14px;margin-left:auto}
+.stat-item{font-size:13px;color:var(--text3)}
+.hero-side{width:150px;height:115px;flex-shrink:0;background:var(--bg2);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:36px;border:1px solid var(--border)}
+
+/* Grid */
+.post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 24px;cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;gap:10px}
+.post-card:hover{border-color:var(--border2);box-shadow:0 2px 12px rgba(0,0,0,0.06);transform:translateY(-1px)}
+.card-tag-row{display:flex;gap:6px;align-items:center}
+.card-title{font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.5;color:var(--text)}
+.card-excerpt{font-size:13px;color:var(--text2);line-height:1.75;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;align-items:center;gap:12px;margin-top:4px}
+.card-date{font-size:12px;color:var(--text3)}
+.card-stats{margin-left:auto;display:flex;gap:10px}
+.card-stat{font-size:12px;color:var(--text3)}
+
+/* Detail */
+.detail-wrap{padding:40px 36px;max-width:720px;display:none}
+.detail-wrap.on{display:block}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--text3);font-size:13px;border:none;background:none;cursor:pointer;padding:0;font-family:var(--sans);margin-bottom:32px;transition:color 0.15s}
+.back-link:hover{color:var(--accent)}
+.detail-tags{display:flex;gap:8px;margin-bottom:14px}
+.detail-title{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.35;letter-spacing:-0.01em;color:var(--text);margin-bottom:18px}
+.detail-meta-bar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:36px}
+.detail-meta-bar span{font-size:13px;color:var(--text3)}
+.detail-meta-bar strong{color:var(--text2)}
+.detail-body{font-family:var(--serif);font-size:16px;line-height:2;color:var(--text)}
+.detail-body p{margin-bottom:1.4em}
+.detail-body h2{font-size:20px;font-weight:700;color:var(--text);margin:2em 0 0.7em;padding-left:14px;border-left:3px solid var(--accent)}
+.detail-body blockquote{margin:1.6em 0;padding:16px 24px;background:var(--accent-light);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;color:var(--text2);font-style:italic;font-size:15px}
+.detail-actions{display:flex;align-items:center;gap:10px;margin-top:48px;padding-top:28px;border-top:1px solid var(--border);flex-wrap:wrap}
+.act-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:100px;border:1px solid var(--border);background:var(--surface);font-size:13.5px;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all 0.15s}
+.act-btn:hover{border-color:var(--border2);color:var(--text)}
+.act-btn.liked{border-color:#e08080;color:var(--red);background:#fff5f5}
+.mgap{flex:1}
+.edit-btn{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:100px;border:1px solid var(--border);background:none;font-size:13px;color:var(--text3);cursor:pointer;font-family:var(--sans);transition:all 0.15s}
+.edit-btn:hover{border-color:var(--border2);color:var(--text)}
+.del-btn{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:100px;border:1px solid #f0d0d0;background:none;font-size:13px;color:#c08080;cursor:pointer;font-family:var(--sans);transition:all 0.15s}
+.del-btn:hover{background:#fff5f5;color:var(--red)}
+
+/* Comments */
+.cmts{margin-top:52px}
+.cmts-head{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:24px}
+.cmt{padding:18px 0;border-bottom:1px solid var(--border)}
+.cmt:last-of-type{border-bottom:none}
+.cmt-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cmt-av{width:32px;height:32px;border-radius:50%;background:var(--accent-light);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--accent);flex-shrink:0}
+.cmt-name{font-size:13.5px;font-weight:500}
+.cmt-dt{font-size:12px;color:var(--text3);margin-left:auto}
+.cmt-text{font-size:14px;color:var(--text2);line-height:1.75}
+.cmt-input-row{display:flex;gap:12px;margin-top:28px;align-items:flex-end}
+.cmt-input-row textarea{flex:1;padding:12px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-size:14px;font-family:var(--sans);resize:none;outline:none;line-height:1.7;transition:border-color 0.15s}
+.cmt-input-row textarea:focus{border-color:var(--accent)}
+.cmt-input-row textarea::placeholder{color:var(--text3)}
+.cmt-send{padding:11px 22px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-size:13.5px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:background 0.15s;white-space:nowrap}
+.cmt-send:hover{background:var(--accent2)}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.overlay.on{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px;width:640px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,0.12)}
+.modal-title{font-family:var(--serif);font-size:22px;font-weight:700;margin-bottom:28px}
+.f-group{margin-bottom:20px}
+.f-label{display:block;font-size:11.5px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px}
+.f-inp{width:100%;padding:11px 15px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-size:14px;font-family:var(--sans);outline:none;transition:border-color 0.15s}
+.f-inp:focus{border-color:var(--accent)}
+.f-inp::placeholder{color:var(--text3)}
+textarea.f-inp{resize:vertical;min-height:220px;line-height:1.8}
+select.f-inp{cursor:pointer}
+.f-row{display:flex;gap:12px}
+.f-row .f-group{flex:1}
+.f-hint{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.6}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:28px}
+.btn-cancel{padding:10px 22px;background:none;border:1px solid var(--border);border-radius:var(--r-sm);font-size:13.5px;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all 0.15s}
+.btn-cancel:hover{background:var(--bg2)}
+.btn-pub{padding:10px 26px;background:var(--accent);border:none;border-radius:var(--r-sm);font-size:13.5px;font-weight:500;color:#fff;cursor:pointer;font-family:var(--sans);transition:background 0.15s}
+.btn-pub:hover{background:var(--accent2)}
+.btn-pub:disabled{background:var(--text3);cursor:not-allowed}
+
+/* Confirm */
+.confirm-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px 32px;width:360px;max-width:90vw;box-shadow:0 8px 40px rgba(0,0,0,0.12)}
+.confirm-box h3{font-family:var(--serif);font-size:18px;font-weight:700;margin-bottom:10px}
+.confirm-box p{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:24px}
+.confirm-btns{display:flex;justify-content:flex-end;gap:10px}
+.btn-danger{padding:9px 22px;background:var(--red);border:none;border-radius:var(--r-sm);font-size:13.5px;font-weight:500;color:#fff;cursor:pointer;font-family:var(--sans)}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--text);color:var(--bg);padding:12px 22px;border-radius:100px;font-size:13.5px;z-index:999;transform:translateY(60px);opacity:0;transition:all 0.28s;pointer-events:none}
+.toast.on{transform:translateY(0);opacity:1}
+.empty{text-align:center;padding:80px 20px;color:var(--text3);font-size:14px}
+.empty-icon{font-size:32px;margin-bottom:14px}
+
+@media(max-width:680px){
+  .sidebar{display:none}.main{margin-left:0}
+  .topbar,.sort-row,.posts-wrap,.detail-wrap{padding-left:18px;padding-right:18px}
+  .hero-side{display:none}.post-grid{grid-template-columns:1fr}
+  .f-row{flex-direction:column;gap:0}
+}
+</style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="login-screen" class="on">
+  <div class="login-box">
+    <div class="login-logo">随笔集</div>
+    <div class="login-sub">请登录以管理你的文章</div>
+    <label class="login-label">邮箱</label>
+    <input type="email" class="login-inp" id="l-email" placeholder="your@email.com">
+    <label class="login-label">密码</label>
+    <input type="password" class="login-inp" id="l-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doEmailLogin()">
+    <div class="login-err" id="login-err"></div>
+    <button class="login-btn" id="login-btn" onclick="doEmailLogin()">登录</button>
+    <div class="login-divider">或</div>
+    <button class="google-btn" onclick="doGoogleLogin()">
+      <svg class="google-icon" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      使用 Google 账号登录
+    </button>
+  </div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">随笔集</div>
+    <div class="brand-sub">我的生活 · 我的文字</div>
+  </div>
+  <div class="sidebar-body">
+    <div class="nav-label">浏览</div>
+    <button class="nav-btn active" onclick="setFilter('all',this)">
+      <span style="font-size:15px">◻</span> 全部文章
+      <span class="nav-count" id="c-all">—</span>
+    </button>
+    <button class="nav-btn" onclick="setFilter('featured',this)">
+      <span style="font-size:15px">★</span> 精选文章
+      <span class="nav-count" id="c-featured">—</span>
+    </button>
+    <div class="nav-label">标签</div>
+    <button class="nav-btn" onclick="setFilter('life',this)">
+      <span class="nav-dot dot-life"></span> 日常生活
+      <span class="nav-count" id="c-life">—</span>
+    </button>
+    <button class="nav-btn" onclick="setFilter('travel',this)">
+      <span class="nav-dot dot-travel"></span> 旅行记录
+      <span class="nav-count" id="c-travel">—</span>
+    </button>
+    <button class="nav-btn" onclick="setFilter('food',this)">
+      <span class="nav-dot dot-food"></span> 饮食物语
+      <span class="nav-count" id="c-food">—</span>
+    </button>
+    <button class="nav-btn" onclick="setFilter('reading',this)">
+      <span class="nav-dot dot-reading"></span> 读书笔记
+      <span class="nav-count" id="c-reading">—</span>
+    </button>
+    <button class="nav-btn" onclick="setFilter('mood',this)">
+      <span class="nav-dot dot-mood"></span> 心情随想
+      <span class="nav-count" id="c-mood">—</span>
+    </button>
+  </div>
+  <div class="sidebar-foot">
+    <button class="write-btn auth-only" onclick="openModal()">✦ 写一篇随笔</button>
+    <div class="user-row" id="user-row" style="display:none">
+      <div class="user-avatar" id="user-avatar">我</div>
+      <span class="user-email" id="user-email"></span>
+      <button class="logout-btn" onclick="doLogout()">退出</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div id="list-view">
+    <div class="topbar">
+      <div class="topbar-title" id="view-label">全部文章</div>
+      <div class="search-wrap">
+        <span style="color:var(--text3);font-size:14px">⌕</span>
+        <input type="text" placeholder="搜索随笔…" id="q" oninput="doSearch(this.value)">
+      </div>
+    </div>
+    <div class="sort-row">
+      <button class="sort-chip active" onclick="setSort('new',this)">最新</button>
+      <button class="sort-chip" onclick="setSort('hot',this)">最受欢迎</button>
+      <button class="sort-chip" onclick="setSort('talk',this)">最多讨论</button>
+      <div class="sort-spacer"></div>
+      <span class="result-ct" id="rct"></span>
+    </div>
+    <div class="posts-wrap" id="posts-wrap">
+      <div class="loading"><div class="spinner"></div> 正在连接…</div>
+    </div>
+  </div>
+  <div class="detail-wrap" id="detail-view">
+    <button class="back-link" onclick="closeDetail()">← 返回列表</button>
+    <div id="detail-inner"></div>
+  </div>
+</div>
+</div>
+
+<!-- Write/Edit modal -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">写一篇随笔</div>
+    <div class="f-row">
+      <div class="f-group">
+        <label class="f-label">标题</label>
+        <input type="text" class="f-inp" id="fn-title" placeholder="给这篇随笔起个名字…">
+      </div>
+      <div class="f-group" style="max-width:160px">
+        <label class="f-label">日期</label>
+        <input type="date" class="f-inp" id="fn-date">
+      </div>
+    </div>
+    <div class="f-row">
+      <div class="f-group">
+        <label class="f-label">标签</label>
+        <select class="f-inp" id="fn-tag">
+          <option value="life">日常生活</option>
+          <option value="travel">旅行记录</option>
+          <option value="food">饮食物语</option>
+          <option value="reading">读书笔记</option>
+          <option value="mood">心情随想</option>
+        </select>
+      </div>
+      <div class="f-group" style="max-width:140px">
+        <label class="f-label">是否精选</label>
+        <select class="f-inp" id="fn-feat">
+          <option value="0">普通文章</option>
+          <option value="1">★ 精选</option>
+        </select>
+      </div>
+    </div>
+    <div class="f-group">
+      <label class="f-label">正文内容</label>
+      <textarea class="f-inp" id="fn-body" placeholder="写下今天的故事…&#10;&#10;排版提示：&#10;• 空行 = 分段&#10;• ## 标题 = 小标题&#10;• > 文字 = 引用块"></textarea>
+      <div class="f-hint">💡 从 QQ 空间复制的文章可以直接粘贴到这里</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-pub" id="modal-submit" onclick="submitPost()">发布随笔</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm delete -->
+<div class="overlay" id="confirm-ov">
+  <div class="confirm-box">
+    <h3>确认删除</h3>
+    <p>删除后无法恢复，确定要删除这篇随笔吗？</p>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="closeConfirm()">取消</button>
+      <button class="btn-danger" onclick="confirmDelete()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp }          from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, addDoc, getDoc, getDocs,
+         updateDoc, deleteDoc, query, orderBy, serverTimestamp }
+                                   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signInWithPopup,
+         GoogleAuthProvider, signOut, onAuthStateChanged }
+                                   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyACgZYanMDRE9ch5doB7CKklxb6tnHNcaY",
+  authDomain: "my-thoughts-27835.firebaseapp.com",
+  projectId: "my-thoughts-27835",
+  storageBucket: "my-thoughts-27835.firebasestorage.app",
+  messagingSenderId: "832004646958",
+  appId: "1:832004646958:web:1fdfb3347a6812265957bf"
+};
+
+const app      = initializeApp(firebaseConfig);
+const db       = getFirestore(app);
+const auth     = getAuth(app);
+const gProvider= new GoogleAuthProvider();
+const postsCol = collection(db, 'posts');
+
+const TAG_NAMES  = {life:'日常生活',travel:'旅行记录',food:'饮食物语',reading:'读书笔记',mood:'心情随想'};
+const TAG_EMOJIS = {life:'🌿',travel:'✈️',food:'🍜',reading:'📚',mood:'🌙'};
+
+let allPosts=[], filter='all', sortMode='new', qStr='', editingId=null, deletingId=null, currentUser=null;
+
+// ── Auth state ──
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (user) {
+    // hide login screen, show app
+    document.getElementById('login-screen').classList.remove('on');
+    // show write button + user row
+    document.querySelectorAll('.auth-only').forEach(el=>el.style.display='');
+    const row = document.getElementById('user-row');
+    row.style.display = 'flex';
+    document.getElementById('user-email').textContent = user.email || user.displayName || '';
+    const av = document.getElementById('user-avatar');
+    if (user.photoURL) {
+      av.innerHTML = `<img src="${user.photoURL}" alt="">`;
+    } else {
+      av.textContent = (user.email||'我')[0].toUpperCase();
+    }
+    loadAll();
+  } else {
+    // show login screen
+    document.getElementById('login-screen').classList.add('on');
+    document.querySelectorAll('.auth-only').forEach(el=>el.style.display='none');
+    document.getElementById('user-row').style.display='none';
+  }
+});
+
+// ── Login ──
+window.doEmailLogin = async function() {
+  const email = document.getElementById('l-email').value.trim();
+  const pw    = document.getElementById('l-pw').value;
+  const err   = document.getElementById('login-err');
+  const btn   = document.getElementById('login-btn');
+  if (!email || !pw) { err.textContent='请填写邮箱和密码'; return; }
+  btn.disabled=true; btn.textContent='登录中…'; err.textContent='';
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+  } catch(e) {
+    const msgs = {
+      'auth/invalid-credential':'邮箱或密码不正确',
+      'auth/user-not-found':'该邮箱未注册',
+      'auth/wrong-password':'密码不正确',
+      'auth/too-many-requests':'尝试次数过多，请稍后再试',
+    };
+    err.textContent = msgs[e.code] || ('登录失败：'+e.message);
+    btn.disabled=false; btn.textContent='登录';
+  }
+};
+
+window.doGoogleLogin = async function() {
+  const err = document.getElementById('login-err');
+  err.textContent = '';
+  try {
+    await signInWithPopup(auth, gProvider);
+  } catch(e) {
+    if (e.code !== 'auth/popup-closed-by-user') {
+      err.textContent = '登录失败：' + e.message;
+    }
+  }
+};
+
+window.doLogout = async function() {
+  await signOut(auth);
+  allPosts = [];
+  document.getElementById('posts-wrap').innerHTML = '<div class="loading"><div class="spinner"></div> 正在连接…</div>';
+  toast('已退出登录');
+};
+
+// ── Load posts ──
+async function loadAll() {
+  document.getElementById('posts-wrap').innerHTML = '<div class="loading"><div class="spinner"></div> 加载中…</div>';
+  try {
+    const snap = await getDocs(query(postsCol, orderBy('createdAt','desc')));
+    allPosts = snap.docs.map(d=>({id:d.id,...d.data()}));
+    refreshCounts(); render();
+  } catch(e) {
+    document.getElementById('posts-wrap').innerHTML =
+      `<div class="empty"><div class="empty-icon">⚠️</div><p>加载失败<br><small style="color:var(--text3)">${e.message}</small></p></div>`;
+  }
+}
+
+function refreshCounts() {
+  document.getElementById('c-all').textContent = allPosts.length;
+  document.getElementById('c-featured').textContent = allPosts.filter(p=>p.featured).length;
+  ['life','travel','food','reading','mood'].forEach(t=>{
+    document.getElementById('c-'+t).textContent = allPosts.filter(p=>p.tag===t).length;
+  });
+}
+
+function getFiltered() {
+  let r=[...allPosts];
+  if(filter==='featured') r=r.filter(p=>p.featured);
+  else if(filter!=='all') r=r.filter(p=>p.tag===filter);
+  if(qStr){const q=qStr.toLowerCase();r=r.filter(p=>p.title.toLowerCase().includes(q)||(p.body||'').toLowerCase().includes(q));}
+  if(sortMode==='hot') r.sort((a,b)=>(b.likes||0)-(a.likes||0));
+  else if(sortMode==='talk') r.sort((a,b)=>(b.commentCount||0)-(a.commentCount||0));
+  else r.sort((a,b)=>((b.date||'')>(a.date||''))?1:-1);
+  return r;
+}
+
+function render() {
+  const wrap=document.getElementById('posts-wrap');
+  const list=getFiltered();
+  document.getElementById('rct').textContent=list.length+' 篇';
+  if(!list.length){wrap.innerHTML='<div class="empty"><div class="empty-icon">🌿</div><p>暂无随笔，点击左下角写一篇吧</p></div>';return;}
+  let html='';
+  const hero=(filter==='all'||filter==='featured')?list.find(p=>p.featured):null;
+  const grid=hero?list.filter(p=>p.id!==hero.id):list;
+  if(hero){
+    const ex=expt(hero.body||'');
+    html+=`<div class="hero-card" onclick="openPost('${hero.id}')">
+      <div class="hero-body">
+        <div class="hero-tag-row"><span class="tag-pill tag-${hero.tag}">${TAG_EMOJIS[hero.tag]} ${TAG_NAMES[hero.tag]}</span><span class="feat-badge">★ 精选</span></div>
+        <div class="hero-title">${esc(hero.title)}</div>
+        <div class="hero-excerpt">${esc(ex.slice(0,160))}…</div>
+        <div class="hero-meta"><span class="meta-date">${hero.date||''}</span><div class="meta-stats"><span class="stat-item">◎ ${hero.views||0}</span><span class="stat-item">♡ ${hero.likes||0}</span><span class="stat-item">◻ ${hero.commentCount||0}</span></div></div>
+      </div>
+      <div class="hero-side">${TAG_EMOJIS[hero.tag]}</div>
+    </div>`;
+  }
+  html+='<div class="post-grid">'+grid.map(p=>{
+    const ex=expt(p.body||'');
+    return `<div class="post-card" onclick="openPost('${p.id}')">
+      <div class="card-tag-row"><span class="tag-pill tag-${p.tag}">${TAG_EMOJIS[p.tag]} ${TAG_NAMES[p.tag]}</span>${p.featured?'<span class="feat-badge">★</span>':''}</div>
+      <div class="card-title">${esc(p.title)}</div>
+      <div class="card-excerpt">${esc(ex.slice(0,90))}…</div>
+      <div class="card-footer"><span class="card-date">${p.date||''}</span><div class="card-stats"><span class="card-stat">♡ ${p.likes||0}</span><span class="card-stat">◻ ${p.commentCount||0}</span></div></div>
+    </div>`;
+  }).join('')+'</div>';
+  wrap.innerHTML=html;
+}
+
+// ── Detail ──
+window.openPost = async function(id) {
+  document.getElementById('list-view').style.display='none';
+  document.getElementById('detail-view').classList.add('on');
+  document.getElementById('detail-inner').innerHTML='<div class="loading"><div class="spinner"></div> 加载中…</div>';
+  window.scrollTo(0,0);
+  try {
+    const ref=doc(db,'posts',id);
+    const snap=await getDoc(ref);
+    if(!snap.exists()){toast('文章不存在');closeDetail();return;}
+    const p={id:snap.id,...snap.data()};
+    await updateDoc(ref,{views:(p.views||0)+1});
+    p.views=(p.views||0)+1;
+    const idx=allPosts.findIndex(x=>x.id===id);
+    if(idx>=0) allPosts[idx].views=p.views;
+    const cmtSnap=await getDocs(query(collection(db,'posts',id,'comments'),orderBy('createdAt','asc')));
+    const cmts=cmtSnap.docs.map(d=>({id:d.id,...d.data()}));
+    renderDetail(p,cmts);
+  } catch(e){
+    document.getElementById('detail-inner').innerHTML=`<p style="color:var(--red)">加载失败：${e.message}</p>`;
+  }
+};
+
+function renderDetail(p,cmts){
+  const bhtml=(p.body||'').split('\n').map(l=>{
+    if(l.startsWith('## '))return`<h2>${esc(l.slice(3))}</h2>`;
+    if(l.startsWith('> '))return`<blockquote>${esc(l.slice(2))}</blockquote>`;
+    if(!l.trim())return'';
+    return`<p>${esc(l)}</p>`;
+  }).join('');
+  const chtml=cmts.length
+    ?cmts.map(c=>`<div class="cmt"><div class="cmt-top"><div class="cmt-av">${esc(c.av||'?')}</div><span class="cmt-name">${esc(c.name||'匿名')}</span><span class="cmt-dt">${c.date||''}</span></div><div class="cmt-text">${esc(c.text)}</div></div>`).join('')
+    :'<p style="color:var(--text3);font-size:13px;padding:12px 0">还没有评论，来说说你的想法？</p>';
+
+  // edit/delete only shown when logged in
+  const adminBtns = currentUser
+    ? `<span class="mgap"></span><button class="edit-btn" onclick="openEdit('${p.id}')">✎ 编辑</button><button class="del-btn" onclick="askDelete('${p.id}')">✕ 删除</button>`
+    : '<span class="mgap"></span>';
+
+  document.getElementById('detail-inner').innerHTML=`
+    <div class="detail-tags"><span class="tag-pill tag-${p.tag}">${TAG_EMOJIS[p.tag]} ${TAG_NAMES[p.tag]}</span>${p.featured?'<span class="feat-badge">★ 精选</span>':''}</div>
+    <div class="detail-title">${esc(p.title)}</div>
+    <div class="detail-meta-bar">
+      <span>${p.date||''}</span>
+      <span>◎ <strong>${p.views||0}</strong> 次阅读</span>
+      <span>♡ <strong>${p.likes||0}</strong> 个喜欢</span>
+      <span>◻ <strong>${cmts.length}</strong> 条评论</span>
+    </div>
+    <div class="detail-body">${bhtml}</div>
+    <div class="detail-actions">
+      <button class="act-btn" id="lbtn-${p.id}" onclick="doLike('${p.id}',${p.likes||0})">♡ 喜欢 · ${p.likes||0}</button>
+      ${adminBtns}
+    </div>
+    <div class="cmts">
+      <div class="cmts-head">评论 · ${cmts.length} 条</div>
+      ${chtml}
+      <div class="cmt-input-row">
+        <textarea id="cmt-inp" placeholder="写下你的想法…" rows="3"></textarea>
+        <button class="cmt-send" onclick="sendCmt('${p.id}')">发送</button>
+      </div>
+    </div>`;
+}
+
+window.closeDetail = function(){
+  document.getElementById('list-view').style.display='';
+  document.getElementById('detail-view').classList.remove('on');
+  render();
+};
+
+window.doLike = async function(id,current){
+  const btn=document.getElementById('lbtn-'+id);
+  if(btn.classList.contains('liked'))return;
+  const nv=current+1;
+  try{
+    await updateDoc(doc(db,'posts',id),{likes:nv});
+    btn.innerHTML=`♥ 已喜欢 · ${nv}`;btn.classList.add('liked');
+    const idx=allPosts.findIndex(x=>x.id===id);if(idx>=0)allPosts[idx].likes=nv;
+    toast('已喜欢 ♥');
+  }catch(e){toast('操作失败');}
+};
+
+window.sendCmt = async function(id){
+  const inp=document.getElementById('cmt-inp');
+  const txt=inp.value.trim();if(!txt)return;
+  const btn=document.querySelector('.cmt-send');
+  btn.disabled=true;btn.textContent='发送中…';
+  try{
+    const name = currentUser ? (currentUser.displayName||currentUser.email||'我') : '访客';
+    const av   = currentUser ? name[0].toUpperCase() : '访';
+    await addDoc(collection(db,'posts',id,'comments'),{av,name,date:today(),text:txt,createdAt:serverTimestamp()});
+    const ref=doc(db,'posts',id);const snap=await getDoc(ref);
+    const cc=(snap.data().commentCount||0)+1;
+    await updateDoc(ref,{commentCount:cc});
+    const idx=allPosts.findIndex(x=>x.id===id);if(idx>=0)allPosts[idx].commentCount=cc;
+    inp.value='';toast('评论已发布 ✓');openPost(id);
+  }catch(e){toast('发送失败：'+e.message);btn.disabled=false;btn.textContent='发送';}
+};
+
+window.openModal = function(){
+  if(!currentUser){toast('请先登录');return;}
+  editingId=null;
+  document.getElementById('modal-title').textContent='写一篇随笔';
+  document.getElementById('modal-submit').textContent='发布随笔';
+  document.getElementById('fn-title').value='';
+  document.getElementById('fn-body').value='';
+  document.getElementById('fn-tag').value='life';
+  document.getElementById('fn-feat').value='0';
+  document.getElementById('fn-date').value=today();
+  document.getElementById('modal').classList.add('on');
+};
+
+window.openEdit = function(id){
+  if(!currentUser){toast('请先登录');return;}
+  const p=allPosts.find(x=>x.id===id);editingId=id;
+  document.getElementById('modal-title').textContent='编辑随笔';
+  document.getElementById('modal-submit').textContent='保存修改';
+  document.getElementById('fn-title').value=p.title||'';
+  document.getElementById('fn-body').value=p.body||'';
+  document.getElementById('fn-tag').value=p.tag||'life';
+  document.getElementById('fn-feat').value=p.featured?'1':'0';
+  document.getElementById('fn-date').value=p.date||today();
+  document.getElementById('modal').classList.add('on');
+};
+
+window.closeModal = function(){document.getElementById('modal').classList.remove('on');};
+
+window.submitPost = async function(){
+  const title=document.getElementById('fn-title').value.trim();
+  const body=document.getElementById('fn-body').value.trim();
+  const tag=document.getElementById('fn-tag').value;
+  const feat=document.getElementById('fn-feat').value==='1';
+  const date=document.getElementById('fn-date').value||today();
+  if(!title||!body){toast('请填写标题和正文');return;}
+  const btn=document.getElementById('modal-submit');
+  btn.disabled=true;btn.textContent='保存中…';
+  try{
+    if(editingId){
+      await updateDoc(doc(db,'posts',editingId),{title,body,tag,featured:feat,date});
+      const idx=allPosts.findIndex(x=>x.id===editingId);
+      if(idx>=0)Object.assign(allPosts[idx],{title,body,tag,featured:feat,date});
+      closeModal();refreshCounts();openPost(editingId);toast('修改已保存 ✓');
+    }else{
+      const ref=await addDoc(postsCol,{title,body,tag,featured:feat,date,views:0,likes:0,commentCount:0,createdAt:serverTimestamp()});
+      allPosts.unshift({id:ref.id,title,body,tag,featured:feat,date,views:0,likes:0,commentCount:0});
+      closeModal();refreshCounts();render();toast('随笔已发布 ✓');
+    }
+  }catch(e){toast('保存失败：'+e.message);}
+  btn.disabled=false;btn.textContent=editingId?'保存修改':'发布随笔';
+};
+
+window.askDelete=function(id){deletingId=id;document.getElementById('confirm-ov').classList.add('on');};
+window.closeConfirm=function(){document.getElementById('confirm-ov').classList.remove('on');deletingId=null;};
+window.confirmDelete=async function(){
+  try{
+    await deleteDoc(doc(db,'posts',deletingId));
+    allPosts=allPosts.filter(p=>p.id!==deletingId);
+    closeConfirm();closeDetail();refreshCounts();render();toast('已删除');
+  }catch(e){toast('删除失败：'+e.message);}
+};
+
+window.setFilter=function(f,btn){
+  filter=f;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const labels={all:'全部文章',featured:'精选文章',life:'日常生活',travel:'旅行记录',food:'饮食物语',reading:'读书笔记',mood:'心情随想'};
+  document.getElementById('view-label').textContent=labels[f]||'全部文章';
+  render();
+};
+window.setSort=function(s,btn){
+  sortMode=s;
+  document.querySelectorAll('.sort-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');render();
+};
+window.doSearch=function(v){qStr=v;render();};
+
+function expt(b){return b.replace(/##[^\n]*/g,'').replace(/>[^\n]*/g,'').replace(/\n+/g,' ').trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function today(){return new Date().toISOString().slice(0,10);}
+window.toast=function(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600);};
+
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+document.getElementById('confirm-ov').addEventListener('click',e=>{if(e.target===document.getElementById('confirm-ov'))closeConfirm();});
+</script>
+</body>
+</html>
